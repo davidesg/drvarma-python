@@ -6,6 +6,15 @@ compiled C engine.
 
 ## Unreleased
 
+**`-deseason` is the C's again (BUG-0003).** The port had moved to Box-Cox →
+d=1 → deseasonalization in 0.2.0; the C of record now does the same
+(atsw-gui `engines/drvarma` BUG-0010). On the seven full-sample `-deseason`
+cases of the C's battery the port gives its log-likelihood, iterations,
+estimates and forecast table line for line (`tests/test_deseason_as_the_c.py`).
+Two differences of the `.inp` CLI found on the way, with or without
+`-deseason`, are recorded: `-estwin` (BUG-0034) and `-diagar -diagcov`
+(BUG-0035).
+
 **One abi3 wheel per platform, for every CPython from 3.10 on (BUG-0031).**
 The binary wheels were per minor version and stopped at cp314; on CPython
 3.15 pip took the pure wheel and every fit ran on the port. Now the wheel is

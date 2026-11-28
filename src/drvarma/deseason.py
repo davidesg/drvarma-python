@@ -18,9 +18,9 @@ engine underneath and works on whatever scale it is given. The dummies are on
 the Box-Cox scale WITHOUT `scale`, and `reseasonalize` puts them back there:
 on a log forecast the annual rate (TLVA) is free of them exactly.
 
-The C (drvarma.c, deseason.c) still adjusts the raw levels before the log
-(d=1 -> deseasonalization -> log); the port no longer does. Pending in
-drvarma-v5.
+The C (drvarma.c, deseason.c) does the same since its BUG-0010
+(tests/test_deseason_as_the_c.py). The "auto" decision still differs: here
+art's HAC F, in the C the OLS F.
 """
 
 import numpy as np

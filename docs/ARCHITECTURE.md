@@ -174,9 +174,11 @@ can only shrink.
 the place of the `AR0` terms in the table (first here, last in the C).
 
 **Known divergences:**
-- the deseason phase (port BUG-0001, open: live in the C);
-- deseason applied in levels (port BUG-0003, the C pending);
-- the `csrc` copies (port BUG-0002, open);
+- the `auto` decision of `deseason`: art's HAC F here (art BUG-0206), the
+  OLS F in the C (they agree on the C battery's cases; the phase, BUG-0001,
+  and the Box-Cox scale, BUG-0003, are the same in both since 2026-11-28);
+- the `.inp` CLI with `-estwin` (BUG-0034) and with `-diagar -diagcov`
+  (BUG-0035);
 - the `.inp` path's Box-Cox at λ = 1 against the ladder's (§1);
 - the presentation-only `.out` differences listed in `STATUS.md`.
 
