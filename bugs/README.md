@@ -4,11 +4,10 @@ In-repo bug tracker for **drvarma**.  One Markdown file per bug (`BUG-NNNN-slug.
 
 New report: `art-bug new` (or copy `TEMPLATE.md`).  Validate: `art-bug check`.  A fix commit references the id, e.g. `fix(pipeline): BUG-0001 …`.
 
-**35 report(s), 1 open.**
+**35 report(s), 0 open.**
 
 | id | status | sev | component | title | fixed in |
 |----|--------|-----|-----------|-------|----------|
-| [BUG-0033](BUG-0033-el-port-puro-de-la-via-inp-no-llega-al-optimo-del-c.md) | open | medium | engine | The pure-Python .inp path is not the C's — on PSW VARMA(1,1) it stops 0.22 below the C's optimum, and on the boundary its BFGS standard errors are another path's | — |
 | [BUG-0001](BUG-0001-deseason-phase-still-unpatched-in-the-c-engine.md) | fixed | high | deseason | The seasonal-adjustment phase off-by-one is fixed in the Python port but STILL LIVE in the C engine, which the standalone executable uses | the C, atsw-gui engines/drvarma BUG-0008 (2026-11-28); the port long before |
 | [BUG-0002](BUG-0002-c-sources-are-copies-and-have-already-drifted.md) | fixed | high | csrc | The C sources are three unsynchronised COPIES, and they have already drifted — the termcode fix lives in the embedded copy only | unreleased (after 0.3.4) |
 | [BUG-0003](BUG-0003-seasonal-adjustment-applied-in-levels-before-box-cox.md) | fixed | medium | deseason | The seasonal component is estimated and subtracted in LEVELS, before the Box-Cox log, so a multiplicative pattern on a trending index is adjusted at the wrong scale | 0.2.0 (Python); the C, atsw-gui engines/drvarma BUG-0010 (2026-11-28) |
@@ -43,4 +42,5 @@ New report: `art-bug new` (or copy `TEMPLATE.md`).  Validate: `art-bug check`.  
 | [BUG-0011](BUG-0011-el-consenso-impone-un-lambda-y-el-d-maximo.md) | wontfix | low | mcp | The consensus imposes one lambda and d = max(d_i), which over-differences an I(0) series | — |
 | [BUG-0012](BUG-0012-los-coeficientes-armonicos-no-cuentan.md) | wontfix | low | deseason | The harmonic seasonal coefficients are not counted in degrees of freedom, k or forecast uncertainty | — |
 | [BUG-0013](BUG-0013-el-aviso-de-cointegracion-usa-valores-criticos-adf.md) | wontfix | low | mcp | The cointegration warning uses ADF critical values on a residual, and always normalises on the first series | — |
+| [BUG-0033](BUG-0033-el-port-puro-de-la-via-inp-no-llega-al-optimo-del-c.md) | wontfix | medium | engine | The pure-Python .inp path is not the C's — on PSW VARMA(1,1) it stops 0.22 below the C's optimum, and on the boundary its BFGS standard errors are another path's | — |
 

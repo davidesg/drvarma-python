@@ -98,7 +98,11 @@ recorded commit (`identical_to_c` in the record), only `drvarma_api.c` and
 (`tests/banco/ref`, `tests/data/inp_c/cases.json`): with the compiled engine
 the port's parameter table is the C's line for line, the standard errors
 fdhess's computed by the C itself (`estimate_w(hessian="fd")`). The
-pure-Python estimator matches on two of them and not yet on four (BUG-0033).
+pure-Python estimator matches wherever there is an interior maximum (c1, c5,
+c6; c5's Q compared relative to `cov[1,1]`, a flat direction); on the three
+cases whose search ends on the MA wall it stops at another point, the
+property of the wall stated above, and they are checked with the compiled
+likelihood only (BUG-0033).
 
 `-deseason` (BUG-0003; the C's BUG-0010): both engines deseasonalize on the
 Box-Cox scale. `tests/test_deseason_as_the_c.py` holds the battery's 11
@@ -112,7 +116,8 @@ moves them by up to 2.5 %, and the harmonic regression's least squares
 
 ## What is not homologated against the current C
 
-- **The pure-Python `.inp` path** on the four cases of BUG-0033.
+- **The pure-Python `.inp` path on the MA wall** (BUG-0033): as the ladder's,
+  with the compiled likelihood only.
 - **The `auto` decision of `-deseason`**: art's HAC F here, the OLS F in
   the C.
 - **The older `.inp` tests** (`test_estimate_cffi.py`, `test_estimate_py.py`,

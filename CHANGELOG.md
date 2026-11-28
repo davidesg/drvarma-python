@@ -38,8 +38,12 @@ count). Every vendored file is now atsw-gui's, identical, with `lib/lik` and
 `lib/optim/lnsrch.c`, and with the compiled engine `Model` takes its fdhess
 standard errors from the C itself (`estimate_w(hessian="fd")`): on six cases
 of the C's battery the parameter table is the C's line for line
-(`tests/test_inp_path_as_the_c.py`). The pure-Python `.inp` estimator is not
-yet the C's on four of them (BUG-0033).
+(`tests/test_inp_path_as_the_c.py`). The pure-Python `.inp` estimator is the
+C's wherever there is an interior maximum; on the three cases whose search ends
+on the MA wall it stops at another point of the wall, the property the ladder
+already has, and they are checked with the compiled likelihood only (BUG-0033,
+studied iteration by iteration: the paths agree to 1e-9 until they reach the
+wall).
 
 **The gate says when the diagonal system could not be evaluated (BUG-0020).**
 With a univariate optimum whose own MA sits on the invertibility wall, the
