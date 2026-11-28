@@ -1,6 +1,6 @@
 {
  "_": "The C's -deseason (atsw-gui engines/drvarma BUG-0010: Box-Cox -> d=1 -> deseasonalization): its battery's 11 -deseason cases, from tests/banco/ref. tests/test_deseason_as_the_c.py.",
- "c_commit": "f513c9c",
+ "c_commit": "78fdaefe56848803e9bedb497c11d168935ddc22",
  "cases": [
   {
    "name": "c4_wti_es_estwin",
