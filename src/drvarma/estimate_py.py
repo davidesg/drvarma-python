@@ -269,7 +269,7 @@ def _apply_twostep(x0, w, m, p, q, include_mean, diag_ar, diag_ma, diag_cov,
 
 def estimate_w_py(w, p, q, include_mean=False, diag_ar=False, diag_ma=False,
                   diag_cov=False, method=1, twostep=False, maxits=500,
-                  grtol=1e-7, sptol=1e-7, **_ignored):
+                  grtol=1e-7, sptol=1e-7, estwin=0, **_ignored):
     """Estimate a VARMA(p,q) on the stationary series `w` by exact ML (pure Python).
 
     Returns the same dict shape as the C `_engine.estimate_w`, with the C's
@@ -292,6 +292,11 @@ def estimate_w_py(w, p, q, include_mean=False, diag_ar=False, diag_ma=False,
         x0 = _apply_twostep(x0, w, m, p, q, include_mean, diag_ar, diag_ma,
                             diag_cov, phi_mask, theta_mask, cov_idx)
     npar = x0.size
+    # -estwin (BUG-0034), as the C: the start from all of w, everything else on
+    # its first `estwin` rows. Out of [p + 1, n] it is ignored.
+    if estwin and p + 1 <= estwin <= n:
+        w = w[:estwin]
+        n = estwin
 
     def model_of(vec):
         return _unpack(vec, m, p, q, include_mean, phi_mask, theta_mask, cov_idx)

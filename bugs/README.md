@@ -4,14 +4,14 @@ In-repo bug tracker for **drvarma**.  One Markdown file per bug (`BUG-NNNN-slug.
 
 New report: `art-bug new` (or copy `TEMPLATE.md`).  Validate: `art-bug check`.  A fix commit references the id, e.g. `fix(pipeline): BUG-0001 …`.
 
-**33 report(s), 2 open.**
+**35 report(s), 1 open.**
 
 | id | status | sev | component | title | fixed in |
 |----|--------|-----|-----------|-------|----------|
 | [BUG-0033](BUG-0033-el-port-puro-de-la-via-inp-no-llega-al-optimo-del-c.md) | open | medium | engine | The pure-Python .inp path is not the C's — on PSW VARMA(1,1) it stops 0.22 below the C's optimum, and on the boundary its BFGS standard errors are another path's | — |
-| [BUG-0003](BUG-0003-seasonal-adjustment-applied-in-levels-before-box-cox.md) | in-progress | medium | deseason | The seasonal component is estimated and subtracted in LEVELS, before the Box-Cox log, so a multiplicative pattern on a trending index is adjusted at the wrong scale | 0.2.0 (Python; the C pending) |
 | [BUG-0001](BUG-0001-deseason-phase-still-unpatched-in-the-c-engine.md) | fixed | high | deseason | The seasonal-adjustment phase off-by-one is fixed in the Python port but STILL LIVE in the C engine, which the standalone executable uses | the C, atsw-gui engines/drvarma BUG-0008 (2026-11-28); the port long before |
 | [BUG-0002](BUG-0002-c-sources-are-copies-and-have-already-drifted.md) | fixed | high | csrc | The C sources are three unsynchronised COPIES, and they have already drifted — the termcode fix lives in the embedded copy only | unreleased (after 0.3.4) |
+| [BUG-0003](BUG-0003-seasonal-adjustment-applied-in-levels-before-box-cox.md) | fixed | medium | deseason | The seasonal component is estimated and subtracted in LEVELS, before the Box-Cox log, so a multiplicative pattern on a trending index is adjusted at the wrong scale | 0.2.0 (Python); the C, atsw-gui engines/drvarma BUG-0010 (2026-11-28) |
 | [BUG-0004](BUG-0004-el-docstring-dice-que-el-respaldo-en-python-solo-hace-q0.md) | fixed | low | engine | El docstring de `estimate_w` dice que el respaldo en Python sólo hace q=0, y hace VARMA completo desde junio | 0.2.0 |
 | [BUG-0005](BUG-0005-el-respaldo-en-python-puro-entra-sin-avisar.md) | fixed | medium | packaging | Donde no hay rueda binaria se instala la de Python puro y el motor C no se usa, sin ningún aviso | 0.2.0 |
 | [BUG-0006](BUG-0006-la-busqueda-lineal-no-vuelve-con-un-objetivo-no-finito.md) | fixed | high | optimizer | La búsqueda lineal no vuelve nunca si el objetivo es NaN o infinito — el optimizador (C y Python) se queda girando, sin error ni salida | 0.1.7 |
@@ -37,6 +37,8 @@ New report: `art-bug new` (or copy `TEMPLATE.md`).  Validate: `art-bug check`.  
 | [BUG-0030](BUG-0030-the-ladder-evaluated-points-the-c-refuses-and-walked-the-parameters-in-another-order.md) | fixed | high | ladder | The ladder evaluated points the C's ladder refuses (fue's MA flip in the cast), packed the parameters in another order and seeded ols with another arithmetic — on the MA wall it did not end where the C does | 0.4.0 |
 | [BUG-0031](BUG-0031-sin-rueda-para-python-3-15-se-instala-el-port-en-silencio.md) | fixed | high | packaging | Binary wheels stop at cp314 (and skip win32 and free-threaded); on CPython 3.15, final since 2026-10-09, pip and uv install the py3-none-any wheel in silence and every fit runs on the port | unreleased (after 0.3.4) |
 | [BUG-0032](BUG-0032-drvarma-no-engine-no-llega-a-elf-c.md) | fixed | low | engine | DRVARMA_NO_ENGINE makes engine_backend() answer "python" but elf_c and marma_c ignore it and compute in C | unreleased (after 0.3.4) |
+| [BUG-0034](BUG-0034-con-estwin-el-out-del-porte-es-el-ajuste-de-toda-la-muestra.md) | fixed | medium | cli | With -estwin the port's .out and .forecast are the full-sample fit; the C's are the estimation window's | unreleased (after 0.3.4) |
+| [BUG-0035](BUG-0035-con-diagar-diagcov-el-cli-del-porte-no-escribe-el-out.md) | fixed | medium | report | The port's .inp CLI dies with -diagar -diagcov at p > 1 (IndexError in the Wald blocks) and writes no .out | unreleased (after 0.3.4) |
 | [BUG-0009](BUG-0009-load-data-toma-la-columna-de-fecha-como-serie.md) | wontfix | medium | mcp | load_data takes a date column as a series, and the sample start is not read from it | — |
 | [BUG-0011](BUG-0011-el-consenso-impone-un-lambda-y-el-d-maximo.md) | wontfix | low | mcp | The consensus imposes one lambda and d = max(d_i), which over-differences an I(0) series | — |
 | [BUG-0012](BUG-0012-los-coeficientes-armonicos-no-cuentan.md) | wontfix | low | deseason | The harmonic seasonal coefficients are not counted in degrees of freedom, k or forecast uncertainty | — |

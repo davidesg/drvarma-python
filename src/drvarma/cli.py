@@ -81,7 +81,7 @@ def main(argv=None):
                   p=args.p, q=args.q, include_mean=args.mean,
                   diag_ar=args.diagar, diag_ma=args.diagma, diag_cov=args.diagcov,
                   method=args.method, twostep=args.twostep, deseason=args.deseason,
-                  hessian=args.hessian)
+                  hessian=args.hessian, estwin=args.estwin)
     model.fit()
 
     if model.ifault != 0:

@@ -962,7 +962,12 @@ DrvarmaResult *drvarma_estimate(const DrvarmaModelSpec *spec)
     global_diag_cov = spec->diag_cov;
     met = spec->method ? spec->method : 1;
     global_twostep = spec->twostep;
-    g_estwin = 0;  g_in_est = 0;
+    /* -estwin, as drvarma.c: the start from all of w, the likelihood on the
+       first g_estwin rows while estimating (shootx), and the residuals of
+       that window. Out of [p + 1, nobs] it is ignored, as the C. */
+    g_estwin = (spec->estwin >= spec->p + 1 && spec->estwin <= spec->nobs)
+               ? spec->estwin : 0;
+    g_in_est = 0;
     macheps = cmacheps();
     if (!outputv) outputv = fopen("/dev/null", "w");
 
@@ -1000,13 +1005,14 @@ DrvarmaResult *drvarma_estimate(const DrvarmaModelSpec *spec)
     est_fdhess = spec->bfgs_se ? 0 : 1;
     est_fixed  = npar - (global_diag_cov ? nser : nser * (nser + 1) / 2) + 1;
     shootx(x, &varma1, &ifault, 1, 0);
+    g_in_est = 1;                  /* the window, as drvarma.c, until the end */
     est(&shootx, npar, x, dev, cov, maxits, nrits, grtol, sptol,
         xitol, varma1.a, &varma1.sigma2, &varma1.logelf, &ifault);
     est_fault = ifault;
     shootx(x, &varma1, &ifault, 0, 0);
 
     r = (DrvarmaResult *) calloc(1, sizeof(DrvarmaResult));
-    r->ifault = est_fault; r->npar = npar; r->m = nser; r->nresiduals = nobs;
+    r->ifault = est_fault; r->npar = npar; r->m = nser; r->nresiduals = g_estwin ? g_estwin : nobs;
     r->p = global_p; r->q = global_q;
     r->sigma2 = varma1.sigma2; r->logelf = varma1.logelf;
     /* The optimizer's verdict. Recorded by raxopt because report() writes to
@@ -1047,7 +1053,9 @@ DrvarmaResult *drvarma_estimate(const DrvarmaModelSpec *spec)
         for (j = 1; j <= nser; j++)
             r->sigma[(i-1)*nser + (j-1)] = varma1.sigma2 * varma1.qq[i][j];
 
+    g_in_est = 0;                  /* full nobs for the frees, as drvarma.c */
     shootx(x, &varma1, &ifault, 0, 1);
+    g_estwin = 0;
     free_matrix(cov, 1, npar, 1, npar);
     free_vector(dev, 1, npar);
     free_vector(x, 1, npar);

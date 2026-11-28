@@ -267,8 +267,12 @@ def forecast_levels(result, w, bc, lam, scale, d, D, s, L, b=0):
     `result` is the dict from `_engine.estimate_w` (contains phi/theta/mu and
     residuals).  Returns (levels (L, m), wf (L, m)).
     """
+    a = np.asarray(result["residuals"], float)
+    if a.shape[0] < np.shape(w)[0]:
+        # fitted on a window (-estwin): zero past it, as the C's buffers
+        a = np.vstack([a, np.zeros((np.shape(w)[0] - a.shape[0], a.shape[1]))])
     wf = forecast_w(result["phi"], result["theta"], result["mu"],
-                    w, result["residuals"], L, b=b)
+                    w, a, L, b=b)
     levels = transform.integrate_forecast(bc, wf, lam=lam, scale=scale,
                                           d=d, D=D, s=s)
     return levels, wf

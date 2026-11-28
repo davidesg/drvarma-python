@@ -1,11 +1,11 @@
 ---
 id: BUG-0003
 title: The seasonal component is estimated and subtracted in LEVELS, before the Box-Cox log, so a multiplicative pattern on a trending index is adjusted at the wrong scale
-status: in-progress
+status: fixed
 severity: medium
 component: deseason
 found_in: 0.1.3
-fixed_in: 0.2.0 (Python; the C pending)
+fixed_in: 0.2.0 (Python); the C, atsw-gui engines/drvarma BUG-0010 (2026-11-28)
 reported: 2026-07-28
 reporter: David / ejercicio de pass-through del petróleo
 tags:
@@ -165,3 +165,27 @@ escrito en `deseason.py` y en `Model._prepare`. Si el C se rehace en la rama
 drvarma-v5 (junto con BUG-0001, la fase), el orden a implementar es
 log → d=1 → desestacionalización.
 
+
+## The C (2026-11-28)
+
+The C does the same now (atsw-gui `engines/drvarma` BUG-0010): Box-Cox →
+d=1 → deseasonalization, the dummies on the Box-Cox scale without the
+rescale factor, and the forecasts, their bands and the recursive forecasts
+re-seasonalized there. Its battery's 11 `-deseason` cases were regenerated;
+no other case moved.
+
+- `tests/test_deseason_as_the_c.py`: the battery's seven full-sample
+  `-deseason` cases. With the compiled engine the port gives the C's
+  log-likelihood, iterations, estimates and forecast table, line for line.
+  The fdhess standard errors are not compared: at these optima they move by
+  up to 2.5 % with a perturbation of the data of 1e-13, which is the size of
+  the difference between GSL's and numpy's least squares in the harmonic
+  regression.
+- Left out, and recorded: the `-estwin` cases (BUG-0034) and the
+  `-diagar -diagcov` cases (BUG-0035), where the port's CLI differs from the
+  C's with or without `-deseason`.
+- The tests against the frozen 0.4.1 (`tests/_bug0003.py`) stay
+  `xfail(strict=True)`: that program is frozen and deseasonalizes in levels.
+- Still different, outside this bug: the `auto` decision. The port asks
+  art's HAC F (art BUG-0206); the C, the OLS F. They agree on the battery's
+  cases.
