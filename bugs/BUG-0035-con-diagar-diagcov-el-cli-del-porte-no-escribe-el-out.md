@@ -1,11 +1,11 @@
 ---
 id: BUG-0035
 title: The port's .inp CLI dies with -diagar -diagcov at p > 1 (IndexError in the Wald blocks) and writes no .out
-status: open
+status: fixed
 severity: medium
 component: report
 found_in: 0.3.4
-fixed_in:
+fixed_in: unreleased (after 0.3.4)
 reported: 2026-11-28
 reporter: Claude — homologating -deseason with the C (BUG-0003)
 tags: [inp-path, report, wald, homologation]
@@ -46,3 +46,10 @@ check the `.out` against the C's on the battery's `-diagar -diagcov` cases.
 
 The repro exits 0; the battery's three `-diag` cases give the C's `.out`
 (up to the presentation differences of `STATUS.md`).
+
+## Resolution (2026-11-28)
+
+`ar_index` / `ma_index` in `_wald_blocks` index a lag's m diagonal elements
+when `diag_ar` / `diag_ma`, as the C's `test_last_*_significance`. The
+battery's `-diagar -diagcov` cases give the C's Wald section and forecast
+line for line (`tests/test_deseason_as_the_c.py`).

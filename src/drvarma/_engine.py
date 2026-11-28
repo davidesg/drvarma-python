@@ -91,8 +91,12 @@ _SE_LABEL = {
 def estimate_w(w, p, q, include_mean=False,
                diag_ar=False, diag_ma=False, diag_cov=False,
                method=1, twostep=False, maxits=0, grtol=0.0, sptol=0.0,
-               hessian="bfgs"):
+               hessian="bfgs", estwin=0):
     """Estimate VARMA(p,q) on the stationary series w (nobs x m).
+
+    ``estwin`` (> 0): the C's ``-estwin`` -- the start from all of `w`, the
+    likelihood on its first `estwin` rows only, and the residuals of that
+    window (BUG-0034). Out of [p + 1, nobs] it is ignored, as the C.
 
     ``hessian``: "bfgs" (the default) returns the BFGS factor's standard
     errors, from either engine. "fd" asks the C engine for its own fdhess at
@@ -115,7 +119,7 @@ def estimate_w(w, p, q, include_mean=False,
         from .estimate_py import estimate_w_py
         return estimate_w_py(w, p, q, include_mean=include_mean,
                              diag_ar=diag_ar, diag_ma=diag_ma, diag_cov=diag_cov,
-                             method=method, twostep=twostep)
+                             method=method, twostep=twostep, estwin=estwin)
     ffi, lib = c
 
     w = np.ascontiguousarray(np.atleast_2d(np.asarray(w, dtype=np.float64)))
@@ -139,6 +143,7 @@ def estimate_w(w, p, q, include_mean=False,
     if hessian not in ("bfgs", "fd"):
         raise ValueError("hessian must be 'bfgs' or 'fd'")
     spec.bfgs_se = 0 if hessian == "fd" else 1
+    spec.estwin = int(estwin or 0)
     if maxits:
         spec.maxits = maxits
     if grtol:
@@ -175,7 +180,7 @@ def estimate_w(w, p, q, include_mean=False,
             "cov": (np.frombuffer(ffi.buffer(res.cov_matrix, npar * npar * 8), float)
                     .reshape(npar, npar).copy() if npar else np.zeros((0, 0))),
             "residuals": np.frombuffer(ffi.buffer(res.residuals, nobs * m * 8), float)
-                         .reshape(nobs, m).copy(),
+                         .reshape(nobs, m)[:res.nresiduals].copy(),
             "mu": np.frombuffer(ffi.buffer(res.mu, rm * 8), float).copy(),
             "phi": (np.frombuffer(ffi.buffer(res.phi, rp * rm * rm * 8), float)
                     .reshape(rp, rm, rm).copy() if rp else np.zeros((0, rm, rm))),

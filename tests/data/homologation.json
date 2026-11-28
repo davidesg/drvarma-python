@@ -341,12 +341,12 @@
   "csrc/drvarma_api.c": {
    "c_file": null,
    "identical_to_c": null,
-   "sha256": "00f6a36e2576e26a1f71a7ee3171b8e8c35077f3224cbd72bdd177cca8b34fba"
+   "sha256": "60542e48623e5d423b091d5b678753365f161f3cdd8d26facece422e3a946cd1"
   },
   "csrc/drvarma_api.h": {
    "c_file": null,
    "identical_to_c": null,
-   "sha256": "d5325c2576a2174d71e7319d05457aa0926dc60adc08f89ce60fab0fc618a052"
+   "sha256": "c4089cdb3011390e1f031112309cb2c4caced746afd2fa5e50b54585f42cb4e7"
   }
  }
 }

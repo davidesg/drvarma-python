@@ -359,11 +359,16 @@ def _wald_blocks(model):
     base = m if model.include_mean else 0      # 0-based offset to first AR param
     ar_start = base
 
-    def ar_index(lag, i, j):                   # 0-based param index of phi[lag]_ij
-        return ar_start + (lag - 1) * n_ar + (i - 1) * m + (j - 1)
+    # 0-based param index of phi[lag]_ij / theta[lag]_ij. With diag_ar /
+    # diag_ma a lag holds only its m diagonal elements (BUG-0035), as the C's
+    # test_last_*_significance index them.
+    def ar_index(lag, i, j):
+        within = (i - 1) if model.diag_ar else (i - 1) * m + (j - 1)
+        return ar_start + (lag - 1) * n_ar + within
 
     def ma_index(lag, i, j):
-        return ar_start + p * n_ar + (lag - 1) * n_ma + (i - 1) * m + (j - 1)
+        within = (i - 1) if model.diag_ma else (i - 1) * m + (j - 1)
+        return ar_start + p * n_ar + (lag - 1) * n_ma + within
 
     out = ["\n\n", _banner("           JOINT HYPOTHESIS TESTS (WALD)                    ")]
 

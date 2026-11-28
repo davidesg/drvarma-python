@@ -22,7 +22,8 @@ class Model:
     def __init__(self, series, lam=0.0, d=1, D=0, scale=transform.DEFAULT_SCALE,
                  p=0, q=0, include_mean=False,
                  diag_ar=False, diag_ma=False, diag_cov=False,
-                 method=1, twostep=False, deseason=None, hessian="fd"):
+                 method=1, twostep=False, deseason=None, hessian="fd",
+                 estwin=None):
         self.series = series
         self.lam, self.d, self.D, self.scale = lam, d, D, scale
         self.p, self.q = p, q
@@ -30,6 +31,10 @@ class Model:
         self.diag_ar, self.diag_ma, self.diag_cov = diag_ar, diag_ma, diag_cov
         self.method, self.twostep = method, twostep
         self.deseason = deseason            # None | "auto" | "force"
+        # -estwin (BUG-0034): the first `estwin` RAW observations for the
+        # estimation (and the seasonal dummies); the rest of the sample is used
+        # only by the forecast, from its end, with the window's parameters.
+        self.estwin = estwin
         # Standard errors: "fd" (Mauricio's fdhess AT the optimum, drvarma.stderr)
         # or "bfgs" (the Hessian raxopt accumulated, the C's default until 5.0).
         # fd is the default because the study (docs/STUDY-standard-errors.md)
@@ -41,6 +46,16 @@ class Model:
         self.result = None
         self._dummies = None
         self._deseason_info = None
+
+    @property
+    def estwin_eff(self):
+        """The estimation window in the stationary series (the C's g_estwin),
+        or None. As the C: estwin - d - D*s, ignored out of [p + 1, nobs]."""
+        if not self.estwin:
+            return None
+        nobs = self.series.nobs - self.d - self.D * self.series.freq
+        eff = self.estwin - self.d - self.D * self.series.freq
+        return eff if self.p + 1 <= eff <= nobs else None
 
     def prepare(self, scale=None):
         """Deseasonalise (optional) and transform, WITHOUT estimating.
@@ -66,7 +81,7 @@ class Model:
             yr, sub = self.series.start
             levels, dummies, deseason_info = deseasonalize(
                 levels, self.lam, s=self.series.freq, start_sub=sub,
-                mode=self.deseason)
+                mode=self.deseason, window=self.estwin)
         w, bc = transform.transform(levels, lam=self.lam, d=self.d, D=self.D,
                                     s=self.series.freq,
                                     scale=self.scale if scale is None else scale)
@@ -96,6 +111,7 @@ class Model:
             w, p=self.p, q=self.q, include_mean=self.include_mean,
             diag_ar=self.diag_ar, diag_ma=self.diag_ma, diag_cov=self.diag_cov,
             method=self.method, twostep=self.twostep, hessian=self.hessian,
+            estwin=self.estwin_eff or 0,
         )
         self.se_method = self.result.pop("se_method", "bfgs")
         if (self.hessian == "fd" and self.result.get("npar")
@@ -103,7 +119,7 @@ class Model:
             # The pure-Python estimator: fdhess here, the port of the C's.
             from .stderr import legacy_fd_std_errors
             cov, std, how, info = legacy_fd_std_errors(
-                self.result, w, self.p, self.q, self.include_mean, self.diag_ar,
+                self.result, w[:self.result["residuals"].shape[0]], self.p, self.q, self.include_mean, self.diag_ar,
                 self.diag_ma, self.diag_cov, self.method)
             self.result["cov"], self.result["std_errors"] = cov, std
             self.result["se_info"] = info
@@ -146,12 +162,46 @@ class Model:
                     (cf + 1.96 * sd) / self.scale + dseas[l - 1, i], self.lam)
         return levels, low, high
 
+    def _recursive_from_fit(self, H):
+        """The C's -estwin writer on THIS fit (BUG-0034): the window's
+        parameters, the window's residuals (zero past it), and from every
+        origin e in [estwin_eff, nobs_eff] H steps with the data up to e,
+        re-seasonalized on the Box-Cox scale."""
+        from .forecast import forecast_w
+        from .deseason import reseasonalize
+        w, bc = self._w, self._bc
+        nobs_eff, m = w.shape
+        freq, sub = self.series.freq, self.series.start[1]
+        off = self.d + self.D * freq
+        res = self.result
+        a = np.zeros_like(w)
+        a[:res["residuals"].shape[0]] = res["residuals"]
+        rows = []
+        for e in range(self.estwin_eff, nobs_eff + 1):
+            b = nobs_eff - e
+            rraw = e + off
+            wf = forecast_w(res["phi"], res["theta"], res["mu"], w, a, H, b=b)
+            lvl = transform.integrate_forecast(bc[:rraw], wf, lam=self.lam,
+                                               scale=self.scale, d=self.d,
+                                               D=self.D, s=freq)
+            for l in range(1, H + 1):
+                for j in range(m):
+                    v = lvl[l - 1, j]
+                    if self.deseason and self._dummies is not None:
+                        period = (rraw + l + sub - 2) % freq
+                        v = float(reseasonalize(v, self._dummies[j][period], self.lam))
+                    rows.append((rraw, j, l, float(v)))
+        return rows
+
     def recursive_forecast(self, estwin, H):
         """Fixed-parameter recursive forecasts from multiple origins (-estwin).
 
         Estimates once on the first `estwin` raw observations; returns a list of
         (origin_raw_index, series_idx, horizon, level). Supports general VARMA(p,q).
         """
+        if (self.result is not None and self.estwin == estwin
+                and self.estwin_eff is not None):
+            return self._recursive_from_fit(H)
         from .forecast import recursive_forecast
         rows, _ = recursive_forecast(
             self.series, estwin, H, lam=self.lam, d=self.d, D=self.D,

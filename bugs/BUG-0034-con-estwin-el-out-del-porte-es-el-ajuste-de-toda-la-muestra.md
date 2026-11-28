@@ -1,11 +1,11 @@
 ---
 id: BUG-0034
 title: With -estwin the port's .out and .forecast are the full-sample fit; the C's are the estimation window's
-status: open
+status: fixed
 severity: medium
 component: cli
 found_in: 0.3.4
-fixed_in:
+fixed_in: unreleased (after 0.3.4)
 reported: 2026-11-28
 reporter: Claude — homologating -deseason with the C (BUG-0003)
 tags: [inp-path, estwin, homologation]
@@ -50,3 +50,17 @@ the `.forecast` from that fit. Then add the battery's three `-estwin` cases to
 
 The repro exits 0; the three `-estwin` cases of the C's battery give its
 numbers.
+
+## Resolution (2026-11-28)
+
+As the C: `estimate_w(estwin=)` takes the start from all of `w` and the
+likelihood on the window (the binding's `g_estwin`, there since the copy of
+`drvarma.c` but always 0; the pure-Python estimator the same), and returns the
+window's residuals. `Model(estwin=)` estimates the seasonal dummies on the
+window too, the `.forecast` goes from the end of the sample with the window's
+parameters (residuals zero past it), and the `.recursive` comes from the same
+fit, as the C's writer. The three `-estwin` cases of the C's battery give its
+log-likelihood, iterations, estimates and forecast table line for line, and
+its recursive forecasts to the sixth decimal (`tests/test_deseason_as_the_c.py`).
+The pure-Python estimator reaches the C's logL too (−929.726699 on the
+repro's case).

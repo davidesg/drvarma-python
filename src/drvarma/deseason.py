@@ -179,17 +179,31 @@ def _acf_at(x, k):
     return float((xc[:n - k] * xc[k:]).sum()) / (n * var)
 
 
-def deseasonalize(levels, lam, s, start_sub=1, mode="auto", alpha=0.05):
+def deseasonalize(levels, lam, s, start_sub=1, mode="auto", alpha=0.05,
+                  window=None):
     """Log (Box-Cox) first, then d=1 and the harmonic adjustment (BUG-0003).
 
     Returns (levels_des, dummies, info): the deseasonalized series back in
     level units (so the rest of the pipeline is unchanged), the dummies on the
     Box-Cox scale (m, s), and `deseasonalize_raw`'s per-series info.
+
+    ``window`` (-estwin): the dummies estimated on the first `window`
+    observations only and subtracted from all of them, as the C.
     """
     from . import transform
     g = transform.boxcox_fwd(np.atleast_2d(np.asarray(levels, float)), lam)
-    g_adj, dummies, info = deseasonalize_raw(g, s=s, start_sub=start_sub,
-                                             mode=mode, alpha=alpha)
+    nobs = g.shape[0]
+    if window is None or not (0 < window < nobs):
+        g_adj, dummies, info = deseasonalize_raw(g, s=s, start_sub=start_sub,
+                                                 mode=mode, alpha=alpha)
+        return transform.boxcox_inv(g_adj, lam), dummies, info
+    head, dummies, info = deseasonalize_raw(g[:window], s=s, start_sub=start_sub,
+                                            mode=mode, alpha=alpha)
+    g_adj = g.copy()
+    g_adj[:window] = head
+    periods = (np.arange(window, nobs) + start_sub - 1) % s
+    for j in range(g.shape[1]):
+        g_adj[window:, j] = g[window:, j] - dummies[j][periods]
     return transform.boxcox_inv(g_adj, lam), dummies, info
 
 

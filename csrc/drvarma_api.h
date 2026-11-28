@@ -18,6 +18,9 @@ typedef struct {
     double  grtol, sptol; /* 0 -> defaults                                   */
     int     bfgs_se;      /* 0: standard errors from fdhess at the optimum, the
                              C's default; 1: the BFGS factor (-hessian bfgs)  */
+    int     estwin;       /* > 0: the likelihood on the first estwin rows of w
+                             only (the C's -estwin, g_estwin); the start from
+                             all of w, as the C. 0: all of w. */
 } DrvarmaModelSpec;
 
 typedef struct {

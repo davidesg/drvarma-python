@@ -66,6 +66,7 @@ typedef struct {
     int     maxits;
     double  grtol, sptol;
     int     bfgs_se;
+    int     estwin;
 } DrvarmaModelSpec;
 
 typedef struct {

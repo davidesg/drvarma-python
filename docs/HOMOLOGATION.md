@@ -101,10 +101,11 @@ fdhess's computed by the C itself (`estimate_w(hessian="fd")`). The
 pure-Python estimator matches on two of them and not yet on four (BUG-0033).
 
 `-deseason` (BUG-0003; the C's BUG-0010): both engines deseasonalize on the
-Box-Cox scale. `tests/test_deseason_as_the_c.py` holds the battery's seven
-full-sample `-deseason` cases (`tests/data/inp_c/deseason/cases.json`): with
-the compiled engine the port gives the C's log-likelihood, iterations,
-estimates and forecast table line for line. The fdhess standard errors are
+Box-Cox scale. `tests/test_deseason_as_the_c.py` holds the battery's 11
+`-deseason` cases (`tests/data/inp_c/deseason/cases.json`), `-estwin` and
+`-diagar -diagcov` among them (BUG-0034, BUG-0035): with the compiled engine
+the port gives the C's log-likelihood, iterations, estimates and forecast
+table line for line, and its recursive forecasts to the sixth decimal. The fdhess standard errors are
 not compared there: at those optima a perturbation of the data of 1e-13
 moves them by up to 2.5 %, and the harmonic regression's least squares
 (GSL in the C, numpy here) differ by about that.
@@ -112,9 +113,8 @@ moves them by up to 2.5 %, and the harmonic regression's least squares
 ## What is not homologated against the current C
 
 - **The pure-Python `.inp` path** on the four cases of BUG-0033.
-- **The `.inp` CLI with `-estwin` or `-diagar -diagcov`** (BUG-0034,
-  BUG-0035), and the `auto` decision of `-deseason` (art's HAC F here, the
-  OLS F in the C).
+- **The `auto` decision of `-deseason`**: art's HAC F here, the OLS F in
+  the C.
 - **The older `.inp` tests** (`test_estimate_cffi.py`, `test_estimate_py.py`,
   `test_deseason.py`, `test_diagnostics.py`, `test_forecast.py`,
   `test_irf.py`, `test_recursive.py`, `test_report.py`,
