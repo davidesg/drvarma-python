@@ -2230,7 +2230,10 @@ class Ladder:
                         "level": lvl, "low95": lo, "high95": hi, "sd": sd,
                         "sd_period": np.array([lead_sd(l, 1) for l in range(1, L + 1)]),
                         "sd_annual": np.array([lead_sd(l, s.freq) for l in range(1, L + 1)]),
-                        "ystar": ystar})
+                        "ystar": ystar,
+                        # the exact residuals of this series (rows 1..n_stat of
+                        # the stationary sample), for fuf's ERR column
+                        "resid": np.asarray(a)[:, c].copy()})
         return out
 
     def recursive(self, H):
@@ -2508,6 +2511,7 @@ def write_report(L, path, forecasts=None, recursive=None):
     if forecasts:
         out += ["", "=" * 61, "  FORECASTS (each series back to its level with its model)", "=" * 61]
         out += _forecast_lines(forecasts, L)
+        out += _fuf_report_lines(forecasts, L)
     if recursive:
         _rows, summary = recursive
         out += ["", "=" * 61, "  RECURSIVE FORECAST EVALUATION (out of sample)", "=" * 61,
@@ -2521,6 +2525,62 @@ def write_report(L, path, forecasts=None, recursive=None):
                                f"  {v['MAPE']:10.4f}")
     with open(path, "w") as fh:
         fh.write("\n".join(out) + "\n")
+
+
+def _fuf_report_lines(forecasts, L):
+    """THE FORECAST REPORT OF fuf, series by series, as the C writes it in the
+    .out after the block above (escalera.c, write_fuf_report; fuf's
+    forecast_table_acii): the last H+1 observations with their period and
+    annual variation and their exact residual (ERR), then the H forecasts with
+    their standard deviations. In % if the model is in logarithms; if not, in
+    the units of the series (/refactor), as drtran. The same table in fue,
+    drtran, drvec and here."""
+    bar = " +" + "-" * 76 + "+"
+    out = []
+    for fc in forecasts:
+        s = next(z for z in L.series if z.name == fc["series"])
+        n, ys, freq = fc["nobs"], fc["ystar"], s.freq
+        H = len(fc["level"])
+        vs = (100.0 if abs(s.model.boxlam) < 1e-8 else 1.0) / s.model.refactor
+        res = fc["resid"]
+        n_stat = len(res)
+
+        def date(obs):
+            y, p = s.date_of(obs)
+            return f"  {p:2d}/{y:4d}" if freq > 1 else f"     {y:4d}"
+
+        y0, p0 = s.date_of(n)
+        out += ["", "FORECAST REPORT: ", f"VARIABLE NAME: {s.name}",
+                (f"FORECAST ORIGIN : {p0:2d}/{y0:4d}" if freq > 1
+                 else f"FORECAST ORIGIN : {y0:4d}"),
+                f"LEAD TIME FOR FORECASTING: {H}", "", bar,
+                " |       |       LEVEL        |              VARIATION              |         |",
+                " | DATE  +--------------------+-------------------------------------+   ERR   |",
+                " |       |   VALUE   |  STD   | TRIMEST |  STD   |  ANUAL  |  STD   |         |",
+                " |       |           |        |  /MONT  |        |         |        |         |",
+                bar]
+        dash9, dash8 = f" {'-':>9}", f" {'-':>8}"
+        for obs in range(n - H, n + 1):
+            if obs < 1:
+                continue
+            line = date(obs) + f" {float(s.ts.data[obs - 1]):11.4f}" + dash8
+            line += (f" {vs * (ys[obs - 1] - ys[obs - 2]):9.4f}" if obs - 1 >= 1
+                     else dash9) + dash8
+            line += (f" {vs * (ys[obs - 1] - ys[obs - 1 - freq]):9.4f}"
+                     if freq > 1 and obs - freq >= 1 else dash9) + dash8
+            tt = n_stat - H + (obs - (n - H))
+            line += f" {vs * res[tt - 1]:9.4f}" if 1 <= tt <= n_stat else dash9
+            out.append(line)
+        for l in range(1, H + 1):
+            f2 = ys[n + l - 1] - ys[n + l - 2]
+            f3 = ys[n + l - 1] - ys[n + l - 1 - freq] if n + l - freq >= 1 else 0.0
+            line = date(n + l) + f" {fc['level'][l-1]:11.4f} {vs * fc['sd'][l-1]:8.4f}"
+            line += f" {vs * f2:9.4f} {vs * fc['sd_period'][l-1]:8.4f}"
+            line += (f" {vs * f3:9.4f} {vs * fc['sd_annual'][l-1]:8.4f}" if freq > 1
+                     else dash9 + dash8)
+            out.append(line + dash9)
+        out.append(bar)
+    return out
 
 
 def _forecast_lines(forecasts, L):
