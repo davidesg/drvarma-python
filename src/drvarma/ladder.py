@@ -2157,9 +2157,44 @@ class Ladder:
         from fue.forecast import _inv_boxcox
         return _inv_boxcox(float(z), s.model.boxlam, s.model.refactor)
 
-    def forecast(self, L):
-        """L-step forecasts from the current end of every series, with the
-        fitted parameters held fixed. Returns one dict per series."""
+    def origin_shift(self, origin):
+        """How many periods before the end of the data the origin ``origin``
+        is: an observation of the FIRST series, or -1 for the end of the data.
+        The C's checks and messages (``-O g``)."""
+        full = self.series[0].nobs_full
+        if origin == -1:
+            return 0
+        if not isinstance(origin, (int, np.integer)) or origin < 1:
+            raise LadderError("-O needs an observation number, or -1 for the end "
+                              "of the data")
+        if origin > full:
+            raise LadderError(f"-O {origin} is beyond the {full} observations of "
+                              f"{self.series[0].name}")
+        for s in self.series:
+            if s.nobs_full - (full - origin) < 2:
+                raise LadderError(f"-O {origin} leaves {s.name} without data")
+        return full - int(origin)
+
+    def forecast(self, L, origin=None):
+        """L-step forecasts with the fitted parameters held fixed. Returns one
+        dict per series.
+
+        ``origin`` is the ORIGIN OF THE REPORT, independent of the estimation
+        window, as in the C (``-O g``) and in drtran: observation ``origin`` of
+        the first series, or -1 for the current end of the data. The
+        parameters and sigma2 stay the estimation's; the residuals come from
+        the data cut at the origin. With ``estwin`` and ``origin=-1`` it is
+        the tracking mode: new observations, the same parameters, the forecast
+        from the last datum. ``None``: the end of the estimation sample.
+        """
+        if origin is not None:
+            k = self.origin_shift(origin)
+            k_est = self.series[0].nobs_full - self.series[0].nobs
+            self.set_origin(k)
+            try:
+                return self.forecast(L)
+            finally:
+                self.set_origin(k_est)
         from .forecast import forecast_w, lead_sd as _lead_sd, series_psi
         from .irf import psi_weights
         if self.result is None:
@@ -2190,7 +2225,7 @@ class Ladder:
             lvl = np.array([self._inv(s, ystar[n + l - 1]) for l in range(1, L + 1)])
             lo = np.array([self._inv(s, ystar[n + l - 1] - 1.96 * sd[l - 1]) for l in range(1, L + 1)])
             hi = np.array([self._inv(s, ystar[n + l - 1] + 1.96 * sd[l - 1]) for l in range(1, L + 1)])
-            out.append({"series": s.name, "origin": s.date_of(n),
+            out.append({"series": s.name, "origin": s.date_of(n), "nobs": n,
                         "dates": [s.date_of(n + l) for l in range(1, L + 1)],
                         "level": lvl, "low95": lo, "high95": hi, "sd": sd,
                         "sd_period": np.array([lead_sd(l, 1) for l in range(1, L + 1)]),
@@ -2496,7 +2531,9 @@ def _forecast_lines(forecasts, L):
         # BUG-0025, as the C (escalera.c, its BUG-0005): a percentage only
         # with logs; otherwise the change of the transformed series.
         sc = (100.0 if abs(s.model.boxlam) < 1e-8 else 1.0) / s.model.refactor
-        n = s.nobs
+        # the history the forecast used: with an origin other than the
+        # estimation end (-O) it is not the series' current length
+        n = fc.get("nobs", s.nobs)
         ys = fc["ystar"]
         out += [f"Series {fc['series']} (from {p}/{y}):",
                 f"  date   {'Level':>10} {'Low95':>10} {'High95':>10} {'mon%':>8} {'std':>7}"
@@ -2535,7 +2572,7 @@ def write_recursive(L, rows, H, path):
 
 def main(argv):
     """drvarma F1 F2 [...] p q [-diagcov] [-redet] [-fixarma] [-m M] [-o NAME]
-                            [-forecast H [-estwin N]]"""
+                            [-forecast H [-estwin N] [-O g]]"""
     import argparse
     import os
     ap = argparse.ArgumentParser(prog="drvarma", description=
@@ -2551,6 +2588,12 @@ def main(argv):
     ap.add_argument("-o", default=None, dest="name")
     ap.add_argument("-forecast", type=int, default=None)
     ap.add_argument("-estwin", type=int, default=None)
+    ap.add_argument("-O", type=int, default=None, dest="origin",
+                    help="the ORIGIN of the forecast report: observation g of the "
+                         "first series, or -1 for the current end of the data. "
+                         "Independent of -estwin: the parameters and sigma2 stay "
+                         "the estimation's (-estwin N -O -1: tracking). Default: "
+                         "the estimation end")
     ap.add_argument("-lik", choices=("elf", "shea", "both"), default="elf",
                     help="exact likelihood: elf (AS 311, default), shea (AS 242), "
                          "or both (elf checked against Shea at every point)")
@@ -2566,12 +2609,20 @@ def main(argv):
     files, p, q = a.items[:-2], int(a.items[-2]), int(a.items[-1])
     if a.estwin and not a.forecast:
         raise SystemExit("ERROR: -estwin needs a horizon: give -forecast H")
+    if a.origin is not None and (a.origin == 0 or a.origin < -1):
+        raise SystemExit("ERROR: -O needs an observation number, or -1 for the end "
+                         "of the data")
+    if a.origin is not None and not a.forecast:
+        raise SystemExit("ERROR: -O needs a horizon: give -forecast H")
     name = a.name or "_".join(os.path.splitext(os.path.basename(f))[0] for f in files)
     try:
         L = Ladder(files, p, q, diagcov=a.diagcov, redet=a.redet, det=a.det,
                    detbase=a.detbase, fixarma=a.fixarma, route=a.route,
                    method=a.method, estwin=a.estwin, hessian=a.hessian,
                    lik=a.lik, links=a.links)
+        if a.origin is not None:
+            L.origin_shift(a.origin)           # refused before estimating, as the C
+        L.forecast_origin = a.origin
         L.fit()
     except GateError as e:
         print(f"ERROR: {e}"); return 5
@@ -2579,7 +2630,7 @@ def main(argv):
         print(f"ERROR: {e}"); return 4 if "same date" in str(e) or "per-year" in str(e) else 2
     fc = rec = None
     if a.forecast:
-        fc = L.forecast(a.forecast)
+        fc = L.forecast(a.forecast, origin=a.origin)
         write_forecast(L, fc, name + ".forecast")
         if a.estwin:
             rec = L.recursive(a.forecast)

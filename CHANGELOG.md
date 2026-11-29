@@ -6,6 +6,18 @@ compiled C engine.
 
 ## Unreleased
 
+**`-O g`: the origin of the forecast report, as in the C (atsw-gui #231).**
+The ladder forecast with fixed parameters from every origin
+(`Ladder.recursive`), but the report always left from the end of the
+estimation sample. `-O g` puts its origin at observation `g` of the first
+series and `-O -1` at the current end of the data; `Ladder.forecast(L,
+origin=...)` is the same in Python. The parameters and σ² stay the
+estimation's. `-estwin N -O -1` is the tracking mode: new observations, the
+same parameters, the forecast from the last datum. Without `-O` nothing
+changes. On a VAR(1) of the three price indices the port writes the C's
+`.forecast` number for number, from the last datum and from an inner origin
+(`tests/test_origin.py`).
+
 **`-deseason` is the C's again (BUG-0003).** The port had moved to Box-Cox →
 d=1 → deseasonalization in 0.2.0; the C of record now does the same
 (atsw-gui `engines/drvarma` BUG-0010). On the seven full-sample `-deseason`
