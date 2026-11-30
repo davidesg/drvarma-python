@@ -87,6 +87,7 @@ and a pure-Python vs hybrid vs C performance study.
 ```sh
 drvarma ES.pre FR.pre DE.pre 0 0 -diagcov -forecast 24 -estwin 216 -o diag  # the univariates
 drvarma ES.pre FR.pre DE.pre 1 0          -forecast 24 -estwin 216 -o var1  # + cross dynamics
+drvarma ES.pre FR.pre DE.pre 1 0 -forecast 24 -estwin 216 -O -1 -o seg      # tracking: same parameters, origin at the last datum
 drvarma -split IPC3.inp -mean -ar 1 -dir specs/     # the old multivariate .inp -> fue .inp
 ```
 
