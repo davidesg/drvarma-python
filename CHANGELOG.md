@@ -6,6 +6,15 @@ compiled C engine.
 
 ## Unreleased
 
+**fuf's FORECAST REPORT in the ladder's `.out`, as the C writes it.** After
+its own forecast block the C writes fuf's table series by series: the last
+H+1 observations with their period and annual variation and their exact
+residual (ERR), then the H forecasts with their standard deviations. The port
+did not. It does now, line for line the C's on the three price indices (from
+the last datum and from an inner origin) and on an annual pair
+(`tests/test_fuf_report.py`). With `-estwin N -O -1` its ERR column carries the
+one-step errors of the observations that arrived after the window.
+
 **`-O g`: the origin of the forecast report, as in the C (atsw-gui #231).**
 The ladder forecast with fixed parameters from every origin
 (`Ladder.recursive`), but the report always left from the end of the
