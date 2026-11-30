@@ -2556,8 +2556,8 @@ def _fuf_report_lines(forecasts, L):
                 f"LEAD TIME FOR FORECASTING: {H}", "", bar,
                 " |       |       LEVEL        |              VARIATION              |         |",
                 " | DATE  +--------------------+-------------------------------------+   ERR   |",
-                " |       |   VALUE   |  STD   | TRIMEST |  STD   |  ANUAL  |  STD   |         |",
-                " |       |           |        |  /MONT  |        |         |        |         |",
+                " |       |   VALUE   |  STD   | QUARTER |  STD   | ANNUAL  |  STD   |         |",
+                " |       |           |        | /MONTH  |        |         |        |         |",
                 bar]
         dash9, dash8 = f" {'-':>9}", f" {'-':>8}"
         for obs in range(n - H, n + 1):
