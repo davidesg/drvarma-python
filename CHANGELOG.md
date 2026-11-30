@@ -6,6 +6,10 @@ compiled C engine.
 
 ## Unreleased
 
+**The head of fuf's table in English**, with the C (atsw-gui, 30-nov-2026):
+`QUARTER /MONTH` and `ANNUAL` for `TRIMEST /MONT` and `ANUAL`. The widths do
+not move; the three reference tables change in those two lines only.
+
 **fuf's FORECAST REPORT in the ladder's `.out`, as the C writes it.** After
 its own forecast block the C writes fuf's table series by series: the last
 H+1 observations with their period and annual variation and their exact
