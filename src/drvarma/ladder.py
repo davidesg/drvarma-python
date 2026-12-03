@@ -243,6 +243,15 @@ def _truncated(model, n):
     return m2
 
 
+def _max_inverse_root(c):
+    """The largest modulus of the inverse roots of 1 - c[0] z - ... -
+    c[k-1] z^k: the C's own_ma_modulus (escalera.c), for an AR or an MA."""
+    c = [float(v) for v in c]
+    if len(c) == 1:
+        return abs(c[0])
+    return float(np.max(np.abs(np.roots([1.0] + [-v for v in c]))))
+
+
 class LadderSeries:
     """A fue model and the state the ladder keeps for it.
 
@@ -410,7 +419,7 @@ class LadderSeries:
         (phi, theta, mu), (fphi, ftheta, _mu) = out
         return phi, theta, fphi, ftheta, mu, 0
 
-    def with_regular(self, k, zeros=None, kq=None):
+    def with_regular(self, k, zeros=None, kq=None, admissible=False):
         """A copy whose regular ARMA is a free AR(k)/MA(k), the echelon row's
         own part, the rest of the model (the row factor, the deterministic
         terms, the differences, the mean) as the file has it. It starts at
@@ -418,8 +427,14 @@ class LadderSeries:
 
         ``zeros``: ``{"ar": {lags}, "ma": {lags}}``, own lags (1..k) held at
         zero -- Tiao and Box's simplification on the row's own part, which
-        on route U is no longer the univariate model's."""
+        on route U is no longer the univariate model's.
+
+        ``admissible`` (route V, the C's v_sustituye): when the zeros leave
+        the start non-stationary (the MA non-invertible), that part starts
+        at zero; ``self.zero_start`` then says which ("ar", "ma"). BUG-0011
+        of the C: the gas furnace's CO2, an AR(5), without its B^5."""
         phi, theta, _f, _g, _mu, _if = self.split_polynomials()
+        zero_start = []
         m2 = copy.copy(self.model)
         zeros = zeros or {}
         deg = {"ar": int(k), "ma": int(k if kq is None else kq)}   # route V: AR(p), MA(q)
@@ -436,6 +451,9 @@ class LadderSeries:
             c = [0.0 if lag in z else v
                  for lag, v in enumerate(c + [0.0] * (k - len(c)), 1)]
             free = [[lag not in z for lag in range(1, k + 1)]] if (k and z) else None
+            if admissible and k and z and any(c) and _max_inverse_root(c) >= 1.0:
+                c = [0.0] * k
+                zero_start.append(kind)
             return ([c] if k else []), free
         m2.ar, m2.ar_free = seed(phi, "ar")
         m2.ma, m2.ma_free = seed(theta, "ma")
@@ -449,6 +467,7 @@ class LadderSeries:
         elif self.has_mu:
             new.x[-1] = self.x[-1]
         new.nobs = self.nobs
+        new.zero_start = tuple(zero_start)
         return new
 
     def factor_support(self):
@@ -1669,7 +1688,13 @@ class Ladder:
                     f"{s.name}'s univariate model has a regular MA({ma}): this model, "
                     f"with {'its index' if self.echelon is not None else 'q'} = {qa}, "
                     "does not contain it.")
-            new.append(s.with_regular(pa, self._own_zeros_v.get(s.name), qa))
+            s2 = s.with_regular(pa, self._own_zeros_v.get(s.name), qa, admissible=True)
+            for kind, what in (("ar", "AR is not stationary"), ("ma", "MA is not invertible")):
+                if kind in s2.zero_start:
+                    self.route_notes.append(
+                        f"with its zeros, {s.name}'s univariate {what}: "
+                        f"its own {kind.upper()} starts at zero.")
+            new.append(s2)
         self.series = new
         self._v_on = True
 
