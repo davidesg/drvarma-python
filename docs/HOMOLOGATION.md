@@ -40,8 +40,11 @@ ATSW_GUI=/path/to/atsw-gui pytest tests/test_c_oracle.py
 The other homologation tests pin the C's numbers one by one, with the
 section of the C's battery they come from: `test_homologation_c_0_4.py` (the
 default start, `split`), `test_homologation_c_det.py` (the mask of the
-deterministic terms), `test_homologation_c_route_v.py` (route V) and
-`test_homologation_c_echelon.py` (the echelon form). The C's battery pins
+deterministic terms), `test_homologation_c_route_v.py` (route V),
+`test_homologation_c_echelon.py` (the echelon form) and
+`test_homologation_c_matrices.py` (the identification by matrices, the C's
+`-matrices`: this port's `identification_mv` on the gate's stationary
+series; with `ATSW_GUI` it also reads the C's block number by number). The C's battery pins
 the port's numbers in turn (`engines/drvarma/tests/escalera/pruebas.sh`).
 
 ## On the MA wall, the iterations too

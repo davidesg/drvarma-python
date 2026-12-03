@@ -2,8 +2,8 @@
  "_": "The record of the homologation with the C engine. tests/test_c_oracle.py reads it; docs/HOMOLOGATION.md explains it.",
  "c_repository": "davidesg/atsw-gui",
  "c_path": "engines/drvarma",
- "c_commit": "d603ea1ee75cf2ee486b5fba040b633cc05151bb",
- "date": "2026-11-28",
+ "c_commit": "7cc1087ef25b2c044b92973dc82dfa9a4ff12628",
+ "date": "2026-12-02",
  "cases": [
   {
    "name": "route U, monetary pair, VAR(1), deterministic terms by class",

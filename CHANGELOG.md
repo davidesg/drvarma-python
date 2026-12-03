@@ -6,6 +6,13 @@ compiled C engine.
 
 ## Unreleased
 
+**The C's `-matrices` is this port's `identification_mv`** (atsw-gui #243,
+2-dic-2026): R_k, S_k, Alavi's S_k(q) and Tiao and Box's stepwise
+autoregression on the gate's stationary series, which the C now prints as a
+block of its `.out`. `tests/test_homologation_c_matrices.py` pins the C's
+numbers on two systems, and with `ATSW_GUI` reads the C's block number by
+number against the port. No code of the port changes.
+
 **The head of fuf's table in English**, with the C (atsw-gui, 30-nov-2026):
 `QUARTER /MONTH` and `ANNUAL` for `TRIMEST /MONT` and `ANUAL`. The widths do
 not move; the three reference tables change in those two lines only.
