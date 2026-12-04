@@ -6,6 +6,13 @@ compiled C engine.
 
 ## Unreleased
 
+**BUG-0036: an own zero on route V no longer fails the ladder**, with the C
+(its BUG-0011, atsw-gui #247, 3-dic-2026). The own part starts at the
+univariate's regular polynomials and the zeros were applied to that start;
+what was left could be non-stationary (the gas furnace's CO2, an AR(5),
+without its B^5), and the diagonal system failed. Now that part starts at
+zero, and `route_notes` says so in the C's words. Only with own zeros.
+
 **The C's `-matrices` is this port's `identification_mv`** (atsw-gui #243,
 2-dic-2026): R_k, S_k, Alavi's S_k(q) and Tiao and Box's stepwise
 autoregression on the gate's stationary series, which the C now prints as a
