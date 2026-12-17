@@ -4,7 +4,11 @@ Exact maximum-likelihood estimation, forecasting and diagnostics of multivariate
 VARMA models (Mauricio 1995 JASA / 1997 AS 311), pure-Python with an optional
 compiled C engine.
 
-## Unreleased
+## 0.4.0 — 2026-12-17
+
+**fue >= 0.1.23.** The ladder casts with `cast_us_py(flip=False)`, new in
+fue 0.1.23; with an older fue it stopped with `LadderError`, and the floor
+said 0.1.16.
 
 **BUG-0036: an own zero on route V no longer fails the ladder**, with the C
 (its BUG-0011, atsw-gui #247, 3-dic-2026). The own part starts at the

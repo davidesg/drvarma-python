@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "drvarma"
-version = "0.3.4"
+version = "0.4.0"
 description = "Multivariate VARMA modelling — exact maximum-likelihood estimation, forecasting and diagnostics; the engine of the sima assistant (sima-tseries)"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -35,7 +35,11 @@ dependencies = [
     # The ladder (5.0) reads fue's univariate files with fue's own parser and
     # casts each series with fue's own code (fue.cast_us): the reference, not a
     # copy. fue ships binary wheels as drvarma does.
-    "fue>=0.1.16",
+    # >=0.1.23 since drvarma 0.4.0: the ladder casts each series with
+    # cast_us_py(flip=False), which fue 0.1.23 brought (BUG-0030: without the
+    # flip the port evaluates the points the C evaluates). With an older fue
+    # the ladder stops with LadderError.
+    "fue>=0.1.23",
     # cffi IS a runtime dependency, and leaving it out is what made the binary
     # wheels useless. A cffi API-mode extension imports `_cffi_backend` when it
     # loads; without the cffi package that import fails, `_engine.py` catches the
