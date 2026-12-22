@@ -22,8 +22,8 @@ IW = F("IPC_m07", "WTI_m03")
 
 
 @pytest.mark.parametrize("n, logL, npar, a0", [
-    ((1, 0), -638.329701, 8, True), ((1, 1), -630.843671, 12, False),
-    ((2, 1), -629.155884, 16, True), ((1, 2), -628.703020, 15, False)])
+    ((1, 0), -638.329716, 8, True), ((1, 1), -630.843676, 12, False),
+    ((2, 1), -629.155798, 16, True), ((1, 2), -628.703018, 15, False)])
 def test_the_echelon_form_of_ipc_and_wti(n, logL, npar, a0):
     L = Ladder(IW, echelon=n, route="v")
     r = L.fit()
@@ -41,7 +41,7 @@ def test_equal_indices_are_route_v():
 
 def test_three_and_four_series():
     r = Ladder(F("IPI_m07", "IPC_m07", "WTI_m03"), echelon=(0, 1, 1), route="v").fit()
-    assert r.logL == pytest.approx(-835.732462, abs=1e-5)             # the C's
+    assert r.logL == pytest.approx(-835.732477, abs=1e-5)             # the C's
     L = Ladder(F("IPI_m07", "IPC_m07", "WTI_m03", "FF_m03"), echelon=(0, 1, 0, 1), route="v")
     r = L.fit()
     assert r.logL == pytest.approx(-1693.338788, abs=1e-5)            # tests/rutas
@@ -51,7 +51,7 @@ def test_three_and_four_series():
 def test_the_stage_two_start_is_asked_for():
     """start="echelon": the same optimum and the C's iteration counts where
     the search certifies; the roots pulled inside by the C's lambdas."""
-    for n, logL, nit in (((1, 0), -638.329701, 38), ((1, 1), -630.843671, 50)):
+    for n, logL, nit in (((1, 0), -638.329716, 38), ((1, 1), -630.843676, 50)):
         L = Ladder(IW, echelon=n, route="v", start="echelon")
         r = L.fit()
         assert L.start_used == "echelon"

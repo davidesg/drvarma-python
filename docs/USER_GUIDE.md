@@ -125,7 +125,7 @@ Model(series,
       diag_ar=False,            # restrict Φ_k to diagonal
       diag_ma=False,            # restrict Θ_k to diagonal
       diag_cov=False,           # restrict Σ to diagonal
-      method=1,                 # 1 = exact ML, xi truncated at 1e-3 (default); 2 = exact, untruncated
+      method=1,                 # 1 = exact ML (default); 2 = approximate, xi truncated at 1e-3
       twostep=False,            # Hannan–Rissanen start (q>0 only)
       deseason=None)            # None | "auto" | "force"
 ```

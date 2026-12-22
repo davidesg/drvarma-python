@@ -4,6 +4,35 @@ Exact maximum-likelihood estimation, forecasting and diagnostics of multivariate
 VARMA models (Mauricio 1995 JASA / 1997 AS 311), pure-Python with an optional
 compiled C engine.
 
+## 0.5.0 — unreleased
+
+**The default `method=1` is the exact likelihood again, as designed.** The
+line that turns the method into AS 311's tolerance was inverted from the
+first drvarma in C, and the port followed it: `xitol = -1e-3 if method == 2
+else 1e-3`, so `method=1`, the default, truncated the ξ sequence at 1e-3
+and `method=2` was the exact one. The design (and fue, `eml`/`aml`) makes 1
+the exact and 2 the approximate; drvarma C 5.0 fixes it, and the port with
+it (`ladder.py`, `estimate_py.py`, `stderr.py`, the compiled API
+`csrc/drvarma_api.c`, `cli.py`). Study: atsw-gui
+`engines/drvarma/docs/ESTUDIO-xitol.md`.
+
+- What moves: with an MA part, the logL by the size of the truncation bias
+  (1e-5 to 1e-4 on the homologation cases); fits that end with an MA root
+  at the invertibility wall can end at another point, since the optimizer's
+  path no longer truncates. With q = 0 nothing moves. The gate already
+  evaluated untruncated and does not change.
+- The record: `tests/data/homologation.json` and `tests/data/inp_c/cases.json`
+  are homologated with atsw-gui `6351982` (PR #261). The port equals the C on
+  all 16 record cases, logL and iterations. The four route V cases on the MA
+  wall move most: GS1 + FF -1740.636683 -> -1740.625367 (from zero) and
+  -1740.622890 -> -1740.619051 (from ols), WTI + GS2 -1678.563622 ->
+  -1679.508389, IPC + WTI -626.197302 -> -626.606876. The C bench's ARMA
+  cases c2, c3 and c7 move from 66.896 to 66.207, from -871.324 to -871.017
+  and from 134.230 to 134.204.
+- drtran-python is not affected: it calls drvarma's primitives with
+  `xitol=-1e-3` itself.
+- Rehomologated against drvarma C 5.0 (atsw-gui, the same change).
+
 ## 0.4.0 — 2026-12-18
 
 **fue >= 0.1.23.** The ladder casts with `cast_us_py(flip=False)`, new in

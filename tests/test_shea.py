@@ -49,13 +49,13 @@ def test_marma_refuses_what_elf_refuses():
 
 @pytest.mark.parametrize("lik", ["elf", "shea"])
 def test_ladder_reaches_the_c_oracles_likelihood(lik):
-    """drvarma C -lik elf|shea -m 2 on the same pair: l = 92.566119."""
-    r = Ladder(PAIR, 1, 0, method=2, lik=lik).fit()
+    """drvarma C -lik elf|shea on the same pair (the exact default): l = 92.566119."""
+    r = Ladder(PAIR, 1, 0, lik=lik).fit()
     assert r.logL == pytest.approx(92.566119, abs=2e-6)
 
 
 def test_both_checks_every_point():
-    L = Ladder(PAIR, 1, 0, method=2, lik="both")
+    L = Ladder(PAIR, 1, 0, lik="both")
     L.fit()
     c = L.lik_check
     assert c["points"] > 100 and c["one_only"] == 0
@@ -67,13 +67,13 @@ def test_m6_gate_closes_with_shea():
     the gate closes to rounding, and the likelihood is the C oracle's."""
     if len(M6) != 6:
         pytest.skip("the m6 .pre files are missing")
-    L = Ladder(M6, 0, 0, diagcov=True, method=2, lik="shea", detbase="file")
+    L = Ladder(M6, 0, 0, diagcov=True, lik="shea", detbase="file")
     r = L.fit()
     assert abs(L.gate["difference"]) < 1e-9
     assert r.logL == pytest.approx(-1752.522249, abs=2e-6)
     # the default since 0.4.0 (the trimmed series' deterministic terms are the
     # gate's): the C's -1725.491101
-    N = Ladder(M6, 0, 0, diagcov=True, method=2, lik="shea")
+    N = Ladder(M6, 0, 0, diagcov=True, lik="shea")
     rn = N.fit()
     assert abs(N.gate["difference"]) < 1e-9
     assert rn.logL == pytest.approx(-1725.491101, abs=2e-6)
@@ -104,7 +104,7 @@ def test_the_stop_block_is_the_cs():
     r = Ladder(PAIR, 1, 1).fit()
     assert _stop_block(r)[1:4] == [
         "  OPTIMIZER CONVERGED after 24 iterations",
-        "  Objective function = 0.649411187458",
+        "  Objective function = 0.649411482709",
         "  Convergence criterion: norm of scaled gradient <= gradtol"]
 
 
@@ -187,7 +187,7 @@ def test_pure_python_shea_refuses_what_elf_refuses():
 def test_pure_python_shea_at_the_c_oracles_optimum():
     """At the ladder's optimum on ES/FR, the port's Shea is the C's."""
     from drvarma._as242 import marma
-    L = Ladder(PAIR, 1, 0, method=2, lik="shea")
+    L = Ladder(PAIR, 1, 0, lik="shea")
     r = L.fit()
     mu, phi, theta, qq, w, _i = L.cast(r.x)
     m, n = w.shape[1], w.shape[0]

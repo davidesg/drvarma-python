@@ -2,8 +2,8 @@
  "_": "The record of the homologation with the C engine. tests/test_c_oracle.py reads it; docs/HOMOLOGATION.md explains it.",
  "c_repository": "davidesg/atsw-gui",
  "c_path": "engines/drvarma",
- "c_commit": "a039b083b4f84a4cde158a7e87be4f82e9e81b4d",
- "date": "2026-12-03",
+ "c_commit": "635198273339adca11a387feece99ecb188f3574",
+ "date": "2026-12-22",
  "cases": [
   {
    "name": "route U, monetary pair, VAR(1), deterministic terms by class",
@@ -62,7 +62,7 @@
     "q": 1,
     "route": "v"
    },
-   "logL": -924.846133,
+   "logL": -924.84612,
    "npar": 13
   },
   {
@@ -101,7 +101,7 @@
     ],
     "route": "v"
    },
-   "logL": -638.329701,
+   "logL": -638.329716,
    "npar": 8
   },
   {
@@ -118,7 +118,7 @@
     ],
     "route": "v"
    },
-   "logL": -630.843671,
+   "logL": -630.843676,
    "npar": 12
   },
   {
@@ -135,7 +135,7 @@
     ],
     "route": "v"
    },
-   "logL": -629.155884,
+   "logL": -629.155798,
    "npar": 16
   },
   {
@@ -152,7 +152,7 @@
     ],
     "route": "v"
    },
-   "logL": -628.70302,
+   "logL": -628.703018,
    "npar": 15
   },
   {
@@ -171,7 +171,7 @@
     ],
     "route": "v"
    },
-   "logL": -835.732462,
+   "logL": -835.732477,
    "npar": 19
   },
   {
@@ -189,7 +189,7 @@
     "route": "v",
     "start": "echelon"
    },
-   "logL": -630.843671,
+   "logL": -630.843676,
    "npar": 12
   },
   {
@@ -205,9 +205,9 @@
     "route": "v",
     "start": "zero"
    },
-   "logL": -1740.636683,
+   "logL": -1740.625367,
    "npar": 10,
-   "nit": 62
+   "nit": 37
   },
   {
    "name": "route V on the MA wall: GS1 + FF, VARMA(1,1), from ols",
@@ -222,9 +222,9 @@
     "route": "v",
     "start": "ols"
    },
-   "logL": -1740.62289,
+   "logL": -1740.619051,
    "npar": 10,
-   "nit": 43
+   "nit": 56
   },
   {
    "name": "route V on the MA wall: WTI + GS2, VARMA(2,1), from zero",
@@ -239,9 +239,9 @@
     "route": "v",
     "start": "zero"
    },
-   "logL": -1678.563622,
+   "logL": -1679.508389,
    "npar": 15,
-   "nit": 59
+   "nit": 50
   },
   {
    "name": "route V on the MA wall: IPC + WTI, VARMA(2,1), from ols",
@@ -256,9 +256,9 @@
     "route": "v",
     "start": "ols"
    },
-   "logL": -626.197302,
+   "logL": -626.606876,
    "npar": 16,
-   "nit": 212
+   "nit": 87
   },
   {
    "name": "route U, an own MA factor ends beyond the circle: muskrat and mink, VARMA(2,1), from zero",
@@ -274,7 +274,7 @@
    },
    "logL": -551.715772,
    "npar": 20,
-   "nit": 124
+   "nit": 127
   }
  ],
  "csrc": {
@@ -321,7 +321,7 @@
   "csrc/internal/lik.c": {
    "c_file": "lib/lik/lik.c",
    "identical_to_c": true,
-   "sha256": "37a9ff1fc3fa7dbba042dd159c71f8127f0ddc8d9902a59df5bbc9fd13411e98"
+   "sha256": "aa56404f832d1b2f97fc56fea97644d32e9c12c0f6359134a4e08c76f64dc288"
   },
   "csrc/internal/lik.h": {
    "c_file": "lib/lik/lik.h",
@@ -341,7 +341,7 @@
   "csrc/drvarma_api.c": {
    "c_file": null,
    "identical_to_c": null,
-   "sha256": "60542e48623e5d423b091d5b678753365f161f3cdd8d26facece422e3a946cd1"
+   "sha256": "e3500252d5ec98d7e4c9c01a58c341b43da7db4ab3dd0249cc64750c476c1cff"
   },
   "csrc/drvarma_api.h": {
    "c_file": null,

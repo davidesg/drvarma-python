@@ -58,11 +58,11 @@ def test_the_row_factor_on_the_diagonal_is_the_univariate():
 
 
 def test_varma11_with_a_row_factor():
-    """The C's -route v 1 1, and this port's echelon (1, 1): -924.846133."""
+    """The C's -route v 1 1, and this port's echelon (1, 1): -924.846120."""
     for start, nit in (("zero", 46), ("ols", 48)):
         v = Ladder(F("IPI_m07", "WTI_m03"), 1, 1, route="v", start=start)
         rv = v.fit()
-        assert rv.logL == pytest.approx(-924.846133, abs=1e-5)
+        assert rv.logL == pytest.approx(-924.846120, abs=1e-5)
         assert v.logL_diag == pytest.approx(-929.168188, abs=1e-5)
         assert v.npar() == 13 and rv.nit == nit
     assert v.route_notes == ["IPI's univariate model has a regular AR(3): this model, "
@@ -125,7 +125,7 @@ def test_factor_test_keeps_an_own_zero():
     L = Ladder(F("IPI_m07", "WTI_m03"), echelon=(1, 1), own="free",
                own_zeros={"IPI": {"ma": {1}}}, start="zero")
     r = L.fit()
-    assert r.logL == pytest.approx(-925.559100, abs=1e-5)
+    assert r.logL == pytest.approx(-925.559137, abs=1e-5)
     ft = L.factor_test()
     assert ft["df"] == 2
     assert ft["lr"] == pytest.approx(0.4849, abs=1e-3)

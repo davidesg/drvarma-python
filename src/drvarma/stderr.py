@@ -129,7 +129,7 @@ def legacy_objective(w, p, q, include_mean, diag_ar, diag_ma, diag_cov, method=1
     phi_mask = _lag_mask(m, p, diag_ar)
     theta_mask = _lag_mask(m, q, diag_ma)
     cov_idx = _cov_indices(m, diag_cov)
-    xitol = -1e-3 if method == 2 else 1e-3
+    xitol = -1e-3 if method == 1 else 1e-3   # 1 exact, 2 approximate
 
     def f1f2(vec):
         mu, phi, theta, qq = _unpack(np.asarray(vec, float), m, p, q, include_mean,
