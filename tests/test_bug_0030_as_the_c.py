@@ -109,14 +109,16 @@ def _kernel():
                     "with the compiled likelihood, on Linux x86-64")
 def test_on_the_ma_wall_the_port_ends_where_the_c_does():
     """GS1 + FF, VARMA(1,1), route V: the C stops on the invertibility wall
-    at -1740.636683 after 62 iterations from zero and at -1740.622890 after
-    43 from ols. With fue's flip the port gave -1742.598015 from both."""
+    at -1740.625367 after 37 iterations from zero and at -1740.619051 after
+    56 from ols, with the exact default (22-dec-2026; truncated: -1740.636683
+    after 62 and -1740.622890 after 43). With fue's flip the port gave
+    -1742.598015 from both."""
     L = Ladder(_f("GS1_m01", "FF_m03"), 1, 1, route="v", start="zero")
     r = L.fit()
-    assert r.logL == pytest.approx(-1740.636683, abs=1e-5) and r.nit == 62
+    assert r.logL == pytest.approx(-1740.625367, abs=1e-5) and r.nit == 37
     L = Ladder(_f("GS1_m01", "FF_m03"), 1, 1, route="v", start="ols")
     r = L.fit()
-    assert r.logL == pytest.approx(-1740.622890, abs=1e-5) and r.nit == 43
+    assert r.logL == pytest.approx(-1740.619051, abs=1e-5) and r.nit == 56
 
 
 def test_an_old_fue_is_said(monkeypatch):

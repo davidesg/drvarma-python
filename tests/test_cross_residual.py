@@ -56,13 +56,14 @@ def test_without_univariate_ma_the_two_forms_are_one():
 
 def test_on_m6_the_residual_form_stays_off_the_wall():
     """Measured 2026-09-29 on EI/EP, q = 1: additive -619.85 ON the MA wall,
-    residual -624.67 interior, in half the iterations."""
+    residual -624.67 interior, in half the iterations. With the exact default
+    (22-dec-2026) the residual form ends at -624.6631, still interior."""
     if not M6:
         pytest.skip("m6 missing")
     P2 = [os.path.join(D, "m6", "M6_EI.pre"), os.path.join(D, "m6", "M6_EP.pre")]
     r = Ladder(P2, 0, 1, cross="residual").fit()
     assert r.ma_boundary == 0 and r.termcode == 1
-    assert r.logL == pytest.approx(-624.6653, abs=1e-3)
+    assert r.logL == pytest.approx(-624.6631, abs=1e-3)
 
 
 def test_cross_must_be_known():

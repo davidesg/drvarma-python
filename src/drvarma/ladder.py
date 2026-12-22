@@ -823,8 +823,9 @@ class Ladder:
         series on the common window and then held. Default: ``"gate"`` for a
         series the common window trims, ``"file"`` for the rest.
     fixarma : keep the univariate ARMA factors fixed at the file
-    method : 1 exact likelihood, xi truncated at 1e-3 (the C's default);
-        2 exact, untruncated
+    method : 1 exact likelihood (default); 2 approximate, the xi sequence
+        truncated at 1e-3 (Mauricio 1997). Until 0.4 the two were swapped,
+        as in the C (docs/ESTUDIO-xitol.md in atsw-gui)
     lik : "elf" (Mauricio, AS 311; default), "shea" (Shea, AS 242, the
         independent benchmark: the objective and the reported likelihood;
         residuals stay elf's), or "both" (elf is the objective; Shea is
@@ -971,7 +972,7 @@ class Ladder:
         self._det_gate = [mk.copy() if detbase != "gate" else np.ones_like(mk)
                           for mk in self._det_joint]
         self.redet = any(bool(mk.any()) for mk in self._det_joint)
-        self.xitol = -1e-3 if method == 2 else 1e-3
+        self.xitol = -1e-3 if method == 1 else 1e-3   # 1 exact, 2 approximate
         if hessian not in ("fd", "bfgs"):
             raise ValueError("hessian must be 'fd' or 'bfgs'")
         self.hessian = hessian
@@ -2126,7 +2127,7 @@ class Ladder:
         free = Ladder(series, echelon=self.echelon, support=support,
                       diagcov=self.diagcov, det=self.det, detbase="file",
                       fixarma=self.fixarma,
-                      method=2 if self.xitol < 0 else 1, hessian=self.hessian,
+                      method=1 if self.xitol < 0 else 2, hessian=self.hessian,
                       lik=self.lik, start="zero")
         free._set_structure(list(range(m)), free.p, free.q, free.diagcov)
         for kind, k, i, j in free._slots():

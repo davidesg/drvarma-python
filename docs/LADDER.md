@@ -28,7 +28,7 @@ L.fit(); rows, summary = L.recursive(24)                  # fixed-parameter, eve
 ```
 
 Options: `diagcov`, `redet` (re-estimate the deterministic terms, fixed at the
-file by default), `fixarma`, `method` (1 exact with ξ truncated at 1e-3, 2 exact untruncated), `start`
+file by default), `fixarma`, `method` (1 exact, the default; 2 approximate, ξ truncated at 1e-3), `start`
 (zero, ols, preliminary, echelon: `docs/ARCHITECTURE.md` §5), `estwin`,
 `links` (below).
 
@@ -143,8 +143,8 @@ every evaluation.
   |ΔlogL| and the value at the optimum.
 
 The two are independent algorithms for the same likelihood. With
-`method=2` (elf untruncated) they agree to rounding. With `method=1`, the
-default ξ truncation of elf, `both` measures the truncation error.
+`method=1`, the default (elf untruncated), they agree to rounding. With
+`method=2`, elf's ξ truncation, `both` measures the truncation error.
 
 Uses:
 - a second optimisation path when a fit stops on the MA invertibility wall

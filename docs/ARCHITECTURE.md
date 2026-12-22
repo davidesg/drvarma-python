@@ -121,7 +121,7 @@ the diagonal system is evaluated at those optima. The gate makes two claims:
 
 | `lik` | what | where |
 |---|---|---|
-| `elf` (default) | Mauricio's AS 311. `-m 1`: ξ truncated at 1e-3; `-m 2`: untruncated. Both exact. | C `elfvarma.c`; port `_as311.py` and the compiled `elf_c` |
+| `elf` (default) | Mauricio's AS 311. `-m 1` (default): exact, ξ whole; `-m 2`: approximate, ξ truncated at 1e-3 (swapped until 2026-12-22). | C `elfvarma.c`; port `_as311.py` and the compiled `elf_c` |
 | `shea` | Shea's AS 242, the independent benchmark | C `lib/lik/multshea.c`; port `_as242.py`, which also runs without the compiled engine |
 | `both` | elf, checked against Shea at every point the optimiser visits | C and port |
 

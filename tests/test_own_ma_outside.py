@@ -7,7 +7,8 @@ invertible. So an own factor can end outside the circle read alone, which fue
 never estimates. Muskrat and mink, VARMA(2,1), route U, from zero: the
 optimiser stops (no lower point, termcode 3; not on the system's wall)
 with theta_MUSKRAT = 1.5483 (the C: -551.715772); from
-ols it stops on the wall at -545.562324, with no own factor outside.
+ols it stops on the wall at -545.837103 (-545.562324 until the exact default,
+22-dec-2026), with no own factor outside.
 """
 import os
 
@@ -50,7 +51,7 @@ def test_the_muskrat_factor_beyond_the_circle_is_said(tmp_path):
 def test_nothing_is_said_when_no_own_factor_is_outside():
     L = Ladder(MM, 2, 1, start="ols")
     r = L.fit()
-    assert r.logL == pytest.approx(-545.562324, abs=1e-5)
+    assert r.logL == pytest.approx(-545.837103, abs=1e-5)
     assert r.own_ma_outside == [] and _own_ma_text(r.own_ma_outside) == []
 
 

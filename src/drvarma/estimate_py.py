@@ -282,7 +282,7 @@ def estimate_w_py(w, p, q, include_mean=False, diag_ar=False, diag_ma=False,
     phi_mask = _lag_mask(m, p, diag_ar)
     theta_mask = _lag_mask(m, q, diag_ma)
     cov_idx = _cov_indices(m, diag_cov)
-    xitol = -1e-3 if method == 2 else 1e-3
+    xitol = -1e-3 if method == 1 else 1e-3   # 1 exact, 2 approximate
 
     x0 = _init_varma(w, p, q, include_mean, diag_ar, diag_ma, diag_cov,
                      phi_mask, theta_mask, cov_idx)

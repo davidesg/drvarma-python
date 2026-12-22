@@ -21,11 +21,12 @@
 /*                                                                           */
 /*  - two independent algorithms must give the same likelihood, so each is   */
 /*    an oracle for the other (and for the Python port);                     */
-/*  - elf truncates the xi sequence when its norm falls below xitol (-m 1,   */
-/*    the default); with -m 2 it does not. Shea is always run EXACT (its own  */
-/*    shortcut is a different approximation), so with -m 2 the two must      */
+/*  - elf truncates the xi sequence when its norm falls below xitol (-m 2,   */
+/*    approximate); with -m 1, the default, it does not. Shea is always run   */
+/*    EXACT (its own shortcut is a different approximation), so with -m 1 the */
+/*    two must                                                               */
 /*    agree to rounding -- measured, 1e-9 to 1e-13 in logL at every point the */
-/*    optimizer visits -- and with -m 1 -lik both measures elf's truncation.  */
+/*    optimizer visits -- and with -m 2 -lik both measures elf's truncation.  */
 /*                                                                           */
 /*  What Shea does NOT replace:                                              */
 /*  - the RESIDUALS. marma returns the one-step innovations; drvarma's       */
@@ -149,8 +150,9 @@ static void shea_only( int m, int n, int p, int q, real *mu, real ***phi,
 
    /* Shea is the REFERENCE, so it never truncates: its own shortcut (the   */
    /* steady-state recursion once F(t) is within xtol of Q) is a different   */
-   /* approximation from elf's xi truncation, and with -m 1 it made the m6    */
-   /* gate fail by 0.118. Exact, -lik both -m 1 measures elf's truncation.   */
+   /* approximation from elf's xi truncation, and with the truncated elf it */
+   /* made the m6 gate fail by 0.118. Exact, -lik both -m 2 measures elf's  */
+   /* truncation.                                                           */
    (void) xitol;
    marma( m, n, p, q, mu, phi, theta, qq, wt, sigma2, -1.0, TRUE, FALSE,
           v, &r1, &r2, &rlogl, ifault );

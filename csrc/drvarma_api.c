@@ -997,7 +997,7 @@ DrvarmaResult *drvarma_estimate(const DrvarmaModelSpec *spec)
     maxits = spec->maxits > 0 ? spec->maxits : 500;
     grtol  = spec->grtol  > 0 ? spec->grtol  : 1.0e-7;
     sptol  = spec->sptol  > 0 ? spec->sptol  : 1.0e-7;
-    xitol  = (met == 2) ? -1.0e-3 : 1.0e-3;
+    xitol  = (met == 1) ? -1.0e-3 : 1.0e-3;   /* 1 exact, 2 approximate (as fue) */
     varma1.xitol = xitol;
 
     /* As the C's .inp path (drvarma.c): fdhess by default, with qq[1,1] held
