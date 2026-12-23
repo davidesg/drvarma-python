@@ -4,7 +4,7 @@ Exact maximum-likelihood estimation, forecasting and diagnostics of multivariate
 VARMA models (Mauricio 1995 JASA / 1997 AS 311), pure-Python with an optional
 compiled C engine.
 
-## 0.5.0 — unreleased
+## 0.5.0 — 2026-12-23
 
 **The default `method=1` is the exact likelihood again, as designed.** The
 line that turns the method into AS 311's tolerance was inverted from the
